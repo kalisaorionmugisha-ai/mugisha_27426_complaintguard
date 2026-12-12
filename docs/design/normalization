@@ -1,0 +1,52 @@
+# Data Normalization Process (UNF to 3NF)
+
+## Unnormalized Form (UNF)
+The raw CSV contains all data in a single wide table. The `Sno` column acts as a row number, but `Complaint_ID` is the true identifier. The table contains repeating groups in the sense that one company can have many complaints, and one product can have many issues.
+
+**Sample Data (UNF):**
+| Sno | Complaint_ID | Date | Name | Product | Sub-product | Issue | State | Resolution_Dt |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 5910092 | 1/1/2023 | Panja Pharma | Bank account | Other bank | Using debit card | Haryana | 1/3/2023 |
+| 2 | 6102782 | 1/1/2023 | Bendre Electronics | Bank account | Other bank | Using debit card | Uttar Pradesh | 1/1/2023 |
+| 3 | 6008562 | 1/1/2023 | Rawat Healthcare | Bank account | CD | Account opening | Tamil Nadu | 1/6/2023 |
+
+## First Normal Form (1NF)
+**Rule:** Eliminate repeating groups. Ensure every column holds a single, atomic value. Identify the Primary Key.
+*Action:* We drop the `Name` and `CID` columns for privacy. We designate `Complaint_ID` as the Primary Key. We split the resolution details into a separate `RESOLUTIONS` table.
+
+**Sample Data (1NF - COMPLAINTS):**
+| complaint_id | date | company_name | product | issue | response_deadline |
+|---|---|---|---|---|---|
+| 5910092 | 2023-01-01 | Panja Pharma | Bank account | Using debit card | 2023-01-31 |
+| 6102782 | 2023-01-01 | Bendre Electronics | Bank account | Using debit card | 2023-01-31 |
+
+**Sample Data (1NF - RESOLUTIONS):**
+| resolution_id | complaint_id | resolution_date | resolution_details |
+|---|---|---|---|
+| 1 | 5910092 | 2023-01-03 | Closed with non-monetary relief |
+| 2 | 6102782 | 2023-01-01 | Closed with non-monetary relief |
+
+## Second Normal Form (2NF)
+**Rule:** Remove partial dependencies (where a non-key column depends on only part of a composite primary key). 
+*Action:* Since our primary keys are single columns (`complaint_id`), we have no partial dependencies. However, `company_name`, `product`, and `issue` are repetitive and depend on the specific entity, not just the complaint ID. 
+
+## Third Normal Form (3NF)
+**Rule:** Remove transitive dependencies (where a non-key column depends on another non-key column).
+*Action:* We remove the transitive dependencies by creating lookup tables.
+1. `company_name` depends on the company, not the complaint. -> Move to `COMPANIES` table.
+2. `product` and `sub-product` -> Move to `PRODUCT_CATEGORIES` table.
+3. `issue` and `sub-issue` -> Move to `ISSUE_TYPES` table.
+4. `State` and `City` depend on the consumer's location. -> Move to a `LOCATIONS` table.
+5. `Response` and `Timely` depend on the company's resolution action. -> Move to `RESOLUTIONS`.
+
+**Sample Data (3NF - COMPLAINTS):**
+| complaint_id | date_received | company_id | category_id | issue_id | status |
+|---|---|---|---|---|---|
+| 5910092 | 2023-01-01 | 1 | 2 | 4 | OPEN |
+| 6102782 | 2023-01-01 | 2 | 2 | 4 | CLOSED |
+
+**Sample Data (3NF - COMPANIES):**
+| company_id | company_name |
+|---|---|
+| 1 | Panja Pharmaceuticals |
+| 2 | Bendre Electronics |
