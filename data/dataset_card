@@ -1,0 +1,18 @@
+# Dataset Card: ComplaintGuard Consumer Complaints
+
+*   **Source Link:** https://www.kaggle.com/datasets/chinmayprakash12/complaint-tracking-and-analytics-dashboard-dataset
+*   **Licence:** Not explicitly stated by the dataset uploader on Kaggle.
+*   **Format:** CSV
+*   **Size:** 100,000+ rows (Raw file size approx 34 MB)
+*   **Date Collected:** (Insert today's date)
+*   **What one record represents:** One consumer complaint submitted against a financial institution, detailing the product, issue, response, and resolution timeline.
+
+## Data Quality Check (Phase II)
+*(Note: These are examples of the findings from inspecting the provided CSV.).*
+
+*   **Total Records:** (e.g., 100,000)
+*   **Missing Values:** The `Sub-issue` column has many missing values (e.g., row 3, row 9). The `Response` column has missing values (e.g., row 3). 
+*   **Duplicate Rows:** 0 exact duplicate rows found based on `Complaint_ID`.
+*   **Spelling/Format Issues:** The `State` column has inconsistent spellings (e.g., "Jammu and Kashmir" vs "Jammu & Kashmir"). The `Product` column has redundant variations like "Bank account or service" and "Checking or savings account".
+*   **Data Type Issues:** `Date` is stored as text (MM/DD/YYYY), `Time` is text (HH:MM:SS AM/PM). The `Days` column is a text number. `Complaint_ID` is text.
+*   **Privacy Issue:** The `Name` and `CID` columns contain Personally Identifiable Information (PII) and must be dropped/anonymized.
