@@ -1,0 +1,49 @@
+# Data Dictionary
+
+## COMPANIES Table
+| Column Name | Meaning | Required? | Unique? |
+| :--- | :--- | :--- | :--- |
+| company_id | Unique identifier for the company | Yes | Yes (PK) |
+| company_name | The name of the financial institution | Yes | Yes |
+
+## LOCATIONS Table
+| Column Name | Meaning | Required? | Unique? |
+| :--- | :--- | :--- | :--- |
+| location_id | Unique identifier for the city/state | Yes | Yes (PK) |
+| city | The city of the consumer | Yes | No |
+| state | The state of the consumer | Yes | No |
+
+## PRODUCT_CATEGORIES Table
+| Column Name | Meaning | Required? | Unique? |
+| :--- | :--- | :--- | :--- |
+| category_id | Unique identifier for the product | Yes | Yes (PK) |
+| product_name | Name of the product (e.g., Mortgage) | Yes | Yes |
+| sub_product_name | Name of the sub-product (e.g., FHA mortgage) | No | No |
+
+## ISSUE_TYPES Table
+| Column Name | Meaning | Required? | Unique? |
+| :--- | :--- | :--- | :--- |
+| issue_id | Unique identifier for the issue | Yes | Yes (PK) |
+| issue_name | Description of the issue (e.g., Incorrect Information) | Yes | Yes |
+| sub_issue_name | Description of the sub-issue | No | No |
+
+## COMPLAINTS Table
+| Column Name | Meaning | Required? | Unique? |
+| :--- | :--- | :--- | :--- |
+| complaint_id | Unique identifier for the complaint | Yes | Yes (PK) |
+| date_received | Date the complaint was submitted | Yes | No |
+| company_id | Foreign key linking to COMPANIES | Yes | No |
+| category_id | Foreign key linking to PRODUCT_CATEGORIES | Yes | No |
+| issue_id | Foreign key linking to ISSUE_TYPES | Yes | No |
+| location_id | Foreign key linking to LOCATIONS | Yes | No |
+| response_deadline | Calculated date by which the company must respond | Yes | No |
+| status | Current state of the complaint (OPEN, CLOSED, ESCALATED) | Yes | No |
+
+## RESOLUTIONS Table
+| Column Name | Meaning | Required? | Unique? |
+| :--- | :--- | :--- | :--- |
+| resolution_id | Unique identifier for the resolution | Yes | Yes (PK) |
+| complaint_id | Foreign key linking to COMPLAINTS | Yes | No |
+| resolution_date | The date the resolution was finalized | Yes | No |
+| resolution_details | Description of the action taken (Response column) | Yes | No |
+| timely | Was the response timely? (Yes/No) | No | No |
