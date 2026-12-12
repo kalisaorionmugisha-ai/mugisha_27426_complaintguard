@@ -7,6 +7,8 @@
 
 ---
 
+# ComplaintGuard: Consumer Complaint Resolution Tracking and Regulatory Escalation System
+
 ## Problem Statement
 Financial institutions receive thousands of consumer complaints monthly, but tracking them in spreadsheets or email inboxes causes regulatory response deadlines to be missed and systemic company failures to go unnoticed. The CFPB received over 2.7 million credit reporting complaints in 2024 alone, representing an 85% share of all complaints and a 106% increase from the previous year. Manual tracking cannot scale to enforce deadlines or detect patterns. ComplaintGuard solves this by using PL/SQL to automatically calculate deadlines, enforce resolution logging, and flag non-compliant companies.
 
@@ -66,7 +68,34 @@ Financial institutions receive thousands of consumer complaints monthly, but tra
 | **Custom exceptions** | `e_no_resolution_recorded`, `e_invalid_resolution_date` |
 | **Scheduler job** `JOB_NIGHTLY_DEADLINE_CHECK` | Runs `sp_flag_approaching_deadlines` and `sp_company_pattern_report` every night |
 
-**References**
+---
+
+## Phase I – Business Process Modeling
+
+### Selected business process
+**Complaint Intake, Resolution and Deadline Escalation.** This process follows a consumer complaint from the moment it is received until it is closed with a recorded resolution or escalated because its regulatory deadline is at risk.
+
+- An **intake officer** logs the complaint in the APEX app; `sp_log_complaint` validates it and a trigger calculates the response deadline.
+- An **investigator** investigates and records a resolution; `sp_close_complaint` allows closure only when a resolution exists.
+- A **nightly DBMS_SCHEDULER job** flags complaints within 3 days of their deadline or overdue and refreshes company-level patterns.
+- A **compliance manager** reviews the dashboard and decides whether to escalate.
+
+It is the most important process in the system because it is where deadlines, resolution enforcement and pattern detection come together, and where manual tracking fails today.
+
+### Modeling tool
+**diagrams.net (draw.io)** – BPMN with swimlanes (Consumer, Intake Officer, ComplaintGuard System, Investigator, Compliance Manager, Scheduler Job). Create, update and read activities are colour-coded to show where data is generated.
+
+### Published diagram link
+- Published diagram: **<PASTE_YOUR_DRAW.IO_PUBLISHED_LINK_HERE>**
+- Editable source file: [`ComplaintGuard_BPMN.drawio`](ComplaintGuard_BPMN.drawio)
+- Image export: [`ComplaintGuard_BPMN.png`](ComplaintGuard_BPMN.png)
+
+### Supporting explanation document
+[`Phase1_Process_Explanation.md`](Phase1_Process_Explanation.md) – process definition, actors and responsibilities, data-generating activities, and the one-page explanation.
+
+---
+
+## References
 Akingbade, L. O. (2025). Effective utilization and operation of an online complaint management system for customer satisfaction and low-price supermarkets in Lagos, Nigeria. GVU Journal of Science, Health and Technology, 10(1), 176–180. https://zenodo.org/records/16886481
 
 ChinmayPrakash. (2025). Complaint Tracking and Analytics Dashboard Dataset [Data set]. Kaggle. https://www.kaggle.com/datasets/chinmayprakash12/complaint-tracking-and-analytics-dashboard-dataset
@@ -76,5 +105,3 @@ Consumer Financial Protection Bureau. (2025). 2024 Consumer Response Annual Repo
 Itai, M., Ufual, D., & Okorie, U. (2024). Complaint handling strategies and customer advocacy in the Nigerian banking sector. In Customer Advocacy and Complaint Handling in Emerging Markets. Taylor & Francis.
 
 Oracle. (2025). Oracle Database PL/SQL Packages and Types Reference, 19c. https://docs.oracle.com/en/database/oracle/oracle-database/19/arpls/
-
-Oracle. (2025). CREATE TRIGGER. In Oracle Database SQL Language Reference, 19c. https://docs.oracle.com/en/database/oracle/oracle-database/19/sqlrf/CREATE-TRIGGER.html
