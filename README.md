@@ -2,8 +2,6 @@
 
 **Student:** Mugisha Kalisa Orion
 **Student ID:** 27426
-**Course:** INSY 8311 – Database Development with PL/SQL
-**Instructor:** Eric Maniraguha
 
 ---
 
