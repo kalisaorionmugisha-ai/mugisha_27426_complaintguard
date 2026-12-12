@@ -1,10 +1,10 @@
 # Dataset Card: ComplaintGuard Consumer Complaints
 
 *   **Source Link:** https://www.kaggle.com/datasets/chinmayprakash12/complaint-tracking-and-analytics-dashboard-dataset
-*   **Licence:** Not explicitly stated by the dataset uploader on Kaggle.
+*   **Licence:** CC BY-NC-SA 4.0
 *   **Format:** CSV
-*   **Size:** 100,000+ rows (Raw file size approx 34 MB)
-*   **Date Collected:** (Insert today's date)
+*   **Size:** 100,000+ rows 
+*   **Date Collected:** Time of complaint
 *   **What one record represents:** One consumer complaint submitted against a financial institution, detailing the product, issue, response, and resolution timeline.
 
 ## Data Quality Check (Phase II)
