@@ -1,3 +1,7 @@
+-- Name: Mugisha Kalisa Orion
+-- Student ID: 27426
+-- Group: B
+-- Project: ComplaintGuard
 ALTER TABLE complaints ADD CONSTRAINT fk_complaints_company FOREIGN KEY (company_id) REFERENCES companies(company_id) ON DELETE CASCADE;
 ALTER TABLE complaints ADD CONSTRAINT fk_complaints_location FOREIGN KEY (location_id) REFERENCES locations(location_id) ON DELETE SET NULL;
 ALTER TABLE complaints ADD CONSTRAINT fk_complaints_category FOREIGN KEY (category_id) REFERENCES product_categories(category_id);
