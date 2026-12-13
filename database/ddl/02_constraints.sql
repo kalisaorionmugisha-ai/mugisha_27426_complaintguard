@@ -15,4 +15,3 @@ ALTER TABLE audit_log ADD CONSTRAINT fk_audit_resolution FOREIGN KEY (resolution
 
 ALTER TABLE complaints ADD CONSTRAINT ck_complaints_status CHECK (status IN ('OPEN', 'CLOSED', 'ESCALATED'));
 ALTER TABLE product_categories ADD CONSTRAINT ck_category_response_days CHECK (response_days > 0);
-ALTER TABLE resolutions ADD CONSTRAINT ck_resolution_date CHECK (resolution_date >= TRUNC(SYSDATE) - 10000);
