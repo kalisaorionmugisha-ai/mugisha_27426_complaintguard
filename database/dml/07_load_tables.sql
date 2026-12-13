@@ -1,3 +1,8 @@
+-- Name: Mugisha Kalisa Orion
+-- Student ID: 27426
+-- Group: B
+-- Project: ComplaintGuard
+
 INSERT INTO locations (state, city)
 SELECT DISTINCT TRIM(state), TRIM(city) FROM staging_complaints
 WHERE state IS NOT NULL AND city IS NOT NULL;
