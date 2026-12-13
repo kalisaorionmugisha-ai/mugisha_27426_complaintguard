@@ -1,3 +1,7 @@
+-- Name: Mugisha Kalisa Orion
+-- Student ID: 27426
+-- Group: B
+-- Project: ComplaintGuard
 SELECT name, open_mode 
 FROM v$pdbs 
 WHERE name = 'B_27426_MUGISHA_COMPLAINTGUARD_DB';
