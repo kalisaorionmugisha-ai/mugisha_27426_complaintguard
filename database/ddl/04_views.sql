@@ -1,3 +1,9 @@
+-- Name: Mugisha Kalisa Orion
+-- Student ID: 27426
+-- Group: B
+-- Project: ComplaintGuard
+
+
 CREATE OR REPLACE VIEW vw_complaint_details AS
 SELECT c.complaint_id, co.company_name, pc.category_name, it.issue_name, 
        c.date_received, c.response_deadline, c.status
