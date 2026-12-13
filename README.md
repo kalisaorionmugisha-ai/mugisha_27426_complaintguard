@@ -5,9 +5,6 @@
 | **Student** | Mugisha Kalisa Orion |
 | **Student ID** | 27426 |
 | **Group** | B |
-| **PDB name** | `b_27426_mugisha_complaintguard_db` |
-| **Admin user** | `mugisha_admin` |
-| **Course / Instructor** | `<Course name>` / Eric Maniraguha, AUCA |
 
 ---
 
