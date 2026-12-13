@@ -1,3 +1,8 @@
+-- Name: Mugisha Kalisa Orion
+-- Student ID: 27426
+-- Group: B
+-- Project: ComplaintGuard
+
 SELECT COUNT(*) FROM staging_complaints;
 SELECT COUNT(*) FROM complaints;
 SELECT COUNT(*) FROM companies;
