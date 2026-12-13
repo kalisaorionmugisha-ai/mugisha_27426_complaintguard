@@ -1,3 +1,7 @@
+-- Name: Mugisha Kalisa Orion
+-- Student ID: 27426
+-- Group: B
+-- Project: ComplaintGuard
 
 SELECT c.complaint_id, co.company_name, pc.category_name, it.issue_name, c.status
 FROM complaints c
