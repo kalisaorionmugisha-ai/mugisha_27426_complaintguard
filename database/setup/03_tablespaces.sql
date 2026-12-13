@@ -1,3 +1,8 @@
+-- Name: Mugisha Kalisa Orion
+-- Student ID: 27426
+-- Group: B
+-- Project: ComplaintGuard
+
 CREATE TABLESPACE complaintguard_data 
     DATAFILE 'complaintguard_data01.dbf' SIZE 100M 
     AUTOEXTEND ON NEXT 10M MAXSIZE 1G;
