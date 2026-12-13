@@ -1,3 +1,7 @@
+-- Name: Mugisha Kalisa Orion
+-- Student ID: 27426
+-- Group: B
+-- Project: ComplaintGuard
 CREATE TABLE staging_complaints (
     sno VARCHAR2(50),
     date_received VARCHAR2(50),
