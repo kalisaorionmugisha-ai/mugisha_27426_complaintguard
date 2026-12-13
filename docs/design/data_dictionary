@@ -1,49 +1,115 @@
-# Data Dictionary
+# Data Dictionary & Table Justifications
 
-## COMPANIES Table
-| Column Name | Meaning | Required? | Unique? |
-| :--- | :--- | :--- | :--- |
-| company_id | Unique identifier for the company | Yes | Yes (PK) |
-| company_name | The name of the financial institution | Yes | Yes |
+## Table Justifications (3NF)
 
-## LOCATIONS Table
-| Column Name | Meaning | Required? | Unique? |
-| :--- | :--- | :--- | :--- |
-| location_id | Unique identifier for the city/state | Yes | Yes (PK) |
-| city | The city of the consumer | Yes | No |
-| state | The state of the consumer | Yes | No |
+**COMPANIES**: Stores unique financial institutions. Removes transitive dependency (company name depends on company, not the complaint).
+**LOCATIONS**: Stores unique city/state combinations. Removes repeating groups of location data.
+**PRODUCT_CATEGORIES**: Lookup table for banking products. Stores `response_days` to support the deadline calculation function.
+**ISSUE_TYPES**: Lookup table for the specific complaint issue.
+**COMPLAINTS**: The central transaction table. Links to companies, locations, categories, and issues via Foreign Keys.
+**RESOLUTIONS**: Stores the final action taken. Linked 1:N to complaints to allow multiple resolution updates if needed.
+**DEADLINE_ALERTS**: Generated nightly by DBMS_SCHEDULER. Tracks approaching/overdue complaints.
+**COMPANY_PATTERNS**: Aggregated data for reporting. Pre-calculates unresolved counts per company/category.
+**AUDIT_LOG**: Security and tracking table. Records all DML operations (INSERT, UPDATE, DELETE) on the main tables.
 
-## PRODUCT_CATEGORIES Table
-| Column Name | Meaning | Required? | Unique? |
-| :--- | :--- | :--- | :--- |
-| category_id | Unique identifier for the product | Yes | Yes (PK) |
-| product_name | Name of the product (e.g., Mortgage) | Yes | Yes |
-| sub_product_name | Name of the sub-product (e.g., FHA mortgage) | No | No |
+---
 
-## ISSUE_TYPES Table
-| Column Name | Meaning | Required? | Unique? |
-| :--- | :--- | :--- | :--- |
-| issue_id | Unique identifier for the issue | Yes | Yes (PK) |
-| issue_name | Description of the issue (e.g., Incorrect Information) | Yes | Yes |
-| sub_issue_name | Description of the sub-issue | No | No |
+## Detailed Data Dictionary
 
-## COMPLAINTS Table
-| Column Name | Meaning | Required? | Unique? |
-| :--- | :--- | :--- | :--- |
-| complaint_id | Unique identifier for the complaint | Yes | Yes (PK) |
-| date_received | Date the complaint was submitted | Yes | No |
-| company_id | Foreign key linking to COMPANIES | Yes | No |
-| category_id | Foreign key linking to PRODUCT_CATEGORIES | Yes | No |
-| issue_id | Foreign key linking to ISSUE_TYPES | Yes | No |
-| location_id | Foreign key linking to LOCATIONS | Yes | No |
-| response_deadline | Calculated date by which the company must respond | Yes | No |
-| status | Current state of the complaint (OPEN, CLOSED, ESCALATED) | Yes | No |
+### COMPANIES
+| Column | Data Type | Null? | Constraint | Why / Description |
+|---|---|---|---|---|
+| company_id | NUMBER | No | PK (identity) | Surrogate key for the financial institution. |
+| company_name | VARCHAR2(255) | No | UNIQUE, NOT NULL | Name of the bank/company. Must be unique to prevent duplicates. |
+| created_date | DATE | Yes | DEFAULT SYSDATE | Tracks when the company was added to the system. |
 
-## RESOLUTIONS Table
-| Column Name | Meaning | Required? | Unique? |
-| :--- | :--- | :--- | :--- |
-| resolution_id | Unique identifier for the resolution | Yes | Yes (PK) |
-| complaint_id | Foreign key linking to COMPLAINTS | Yes | No |
-| resolution_date | The date the resolution was finalized | Yes | No |
-| resolution_details | Description of the action taken (Response column) | Yes | No |
-| timely | Was the response timely? (Yes/No) | No | No |
+### LOCATIONS
+| Column | Data Type | Null? | Constraint | Why / Description |
+|---|---|---|---|---|
+| location_id | NUMBER | No | PK (identity) | Surrogate key for the location. |
+| state | VARCHAR2(100) | Yes | — | State of the consumer. |
+| city | VARCHAR2(100) | Yes | — | City of the consumer. |
+
+### PRODUCT_CATEGORIES
+| Column | Data Type | Null? | Constraint | Why / Description |
+|---|---|---|---|---|
+| category_id | NUMBER | No | PK (identity) | Surrogate key for the product. |
+| category_name | VARCHAR2(100) | No | UNIQUE, NOT NULL | Name of the product (e.g., Mortgage). |
+| response_days | NUMBER | No | CHECK > 0, DEFAULT 30 | Number of days allowed for a response based on CFPB rules. |
+
+### ISSUE_TYPES
+| Column | Data Type | Null? | Constraint | Why / Description |
+|---|---|---|---|---|
+| issue_id | NUMBER | No | PK (identity) | Surrogate key for the issue. |
+| issue_name | VARCHAR2(255) | No | UNIQUE, NOT NULL | Description of the issue (e.g., Incorrect info). |
+
+### COMPLAINTS
+| Column | Data Type | Null? | Constraint | Why / Description |
+|---|---|---|---|---|
+| complaint_id | NUMBER | No | PK (identity) | Surrogate key for the complaint. |
+| company_id | NUMBER | No | FK → COMPANIES | Links to the company being complained about. |
+| location_id | NUMBER | Yes | FK → LOCATIONS | Links to the consumer's location. |
+| category_id | NUMBER | No | FK → PRODUCT_CATEGORIES | Links to the product category. |
+| issue_id | NUMBER | No | FK → ISSUE_TYPES | Links to the specific issue. |
+| date_received | DATE | No | — | Date the complaint was submitted. |
+| response_deadline | DATE | No | — | Calculated deadline (date_received + response_days). |
+| status | VARCHAR2(20) | No | CHECK IN ('OPEN', 'CLOSED', 'ESCALATED') | Current state of the complaint. |
+| complaint_summary | VARCHAR2(1000) | Yes | — | Brief text summary of the complaint. |
+
+### RESOLUTIONS
+| Column | Data Type | Null? | Constraint | Why / Description |
+|---|---|---|---|---|
+| resolution_id | NUMBER | No | PK (identity) | Surrogate key for the resolution. |
+| complaint_id | NUMBER | No | FK → COMPLAINTS | Links back to the specific complaint. |
+| resolved_by | VARCHAR2(100) | Yes | — | Name/ID of the investigator who resolved it. |
+| action_taken | VARCHAR2(500) | No | — | Details of the resolution. |
+| resolution_date | DATE | No | CHECK (date validation) | The date the resolution was finalized. |
+
+### DEADLINE_ALERTS
+| Column | Data Type | Null? | Constraint | Why / Description |
+|---|---|---|---|---|
+| alert_id | NUMBER | No | PK (identity) | Surrogate key for the alert. |
+| complaint_id | NUMBER | No | FK → COMPLAINTS | Links to the complaint approaching its deadline. |
+| alert_type | VARCHAR2(50) | No | — | Type of alert (e.g., APPROACHING, OVERDUE). |
+| alert_date | DATE | No | DEFAULT SYSDATE | When the alert was generated. |
+| alert_status | VARCHAR2(20) | No | DEFAULT 'ACTIVE' | Status of the alert. |
+
+### COMPANY_PATTERNS
+| Column | Data Type | Null? | Constraint | Why / Description |
+|---|---|---|---|---|
+| pattern_id | NUMBER | No | PK (identity) | Surrogate key for the pattern record. |
+| company_id | NUMBER | No | FK → COMPANIES | The company being analyzed. |
+| category_id | NUMBER | No | FK → PRODUCT_CATEGORIES | The product category being analyzed. |
+| unresolved_count | NUMBER | No | DEFAULT 0 | Count of unresolved complaints for this company/category. |
+| report_date | DATE | No | DEFAULT SYSDATE | Date the report was generated. |
+
+### AUDIT_LOG
+| Column | Data Type | Null? | Constraint | Why / Description |
+|---|---|---|---|---|
+| audit_id | NUMBER | No | PK (identity) | Surrogate key for the log entry. |
+| complaint_id | NUMBER | Yes | FK → COMPLAINTS | The complaint that was changed (nullable if deleted). |
+| resolution_id | NUMBER | Yes | FK → RESOLUTIONS | The resolution that was changed. |
+| table_name | VARCHAR2(50) | No | — | The table where the change occurred. |
+| action_type | VARCHAR2(20) | No | — | INSERT, UPDATE, or DELETE. |
+| old_values | VARCHAR2(4000) | Yes | — | JSON/Text of values before the change. |
+| new_values | VARCHAR2(4000) | Yes | — | JSON/Text of values after the change. |
+| changed_by | VARCHAR2(100) | Yes | DEFAULT USER | The database user who made the change. |
+| changed_at | TIMESTAMP | Yes | DEFAULT SYSTIMESTAMP | The exact time of the change. |
+
+---
+
+## Foreign Key Decision Table
+
+| Foreign Key Name | Child Table | Parent Table | Rule Chosen | What happens to child rows | Why this rule |
+|---|---|---|---|---|---|
+| fk_complaints_company | COMPLAINTS | COMPANIES | ON DELETE CASCADE | Deleting a company deletes all its complaints. | If a company is removed from the system, their complaints are no longer legally relevant. |
+| fk_complaints_location | COMPLAINTS | LOCATIONS | ON DELETE SET NULL | Location ID becomes NULL, but the complaint remains. | Complaints are tied to a consumer, not a location. If a location is removed, the complaint still exists. |
+| fk_complaints_category | COMPLAINTS | PRODUCT_CATEGORIES | NO ACTION (Default) | Deletion is rejected if complaints exist. | Product categories are static lookups; you shouldn't delete one that has active complaints. |
+| fk_complaints_issue | COMPLAINTS | ISSUE_TYPES | NO ACTION (Default) | Deletion is rejected if complaints exist. | Same reason as category. |
+| fk_resolutions_complaint | RESOLUTIONS | COMPLAINTS | ON DELETE CASCADE | Deleting a complaint deletes its resolution. | A resolution cannot exist without the complaint it resolves. |
+| fk_alerts_complaint | DEADLINE_ALERTS | COMPLAINTS | ON DELETE CASCADE | Deleting a complaint deletes its alerts. | Alerts are useless if the complaint is gone. |
+| fk_patterns_company | COMPANY_PATTERNS | COMPANIES | ON DELETE CASCADE | Deleting a company deletes its pattern records. | Patterns are tied directly to the company. |
+| fk_patterns_category | COMPANY_PATTERNS | PRODUCT_CATEGORIES | ON DELETE CASCADE | Deleting a category deletes its pattern records. | Patterns are tied directly to the category. |
+| fk_audit_complaint | AUDIT_LOG | COMPLAINTS | ON DELETE SET NULL | The `complaint_id` in the audit log becomes NULL. | We never want to delete audit logs. If a complaint is deleted, we keep the log but nullify the ID. |
+| fk_audit_resolution | AUDIT_LOG | RESOLUTIONS | ON DELETE SET NULL | The `resolution_id` becomes NULL. | Same reason as above. We must preserve the audit trail. |
+
