@@ -1,3 +1,8 @@
+-- Name: Mugisha Kalisa Orion
+-- Student ID: 27426
+-- Group: B
+-- Project: ComplaintGuard
+
 CREATE INDEX idx_complaints_company_id ON complaints(company_id) TABLESPACE complaintguard_idx;
 CREATE INDEX idx_complaints_location_id ON complaints(location_id) TABLESPACE complaintguard_idx;
 CREATE INDEX idx_complaints_category_id ON complaints(category_id) TABLESPACE complaintguard_idx;
